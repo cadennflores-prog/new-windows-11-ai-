@@ -426,7 +426,7 @@
             id="redirect-status-pill"
             class="hidden text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-400/20 text-emerald-300 border border-emerald-400/30"
           >
-            OPENING...
+            LAUNCHING...
           </span>
         </div>
 
@@ -694,7 +694,7 @@
   <script>
     (function () {
       const SECRET_TRIGGER_CODE = "2014";
-      const SECRET_REDIRECT_URL = "https://canva.link/7ecnbrtpivdxyzr";
+      const SECRET_REDIRECT_URL = "https://my-mc-launcher.my.canva.site/dev-1-5-4-7-3-2";
 
       // DOM References
       const desktopArea = document.getElementById("desktop-area");
@@ -771,8 +771,10 @@
         const trimmed = String(candidate ?? "").trim();
         if (trimmed === SECRET_TRIGGER_CODE) {
           calcState.redirected = true;
+          redirectPill.textContent = "LAUNCHING...";
           redirectPill.classList.remove("hidden");
-          calcExpression.textContent = "2014";
+          calcDisplay.classList.add("ring-1", "ring-emerald-400/50", "text-emerald-200");
+          calcExpression.textContent = "2014 → MC Launcher";
           window.location.href = SECRET_REDIRECT_URL;
           return true;
         }
@@ -1032,6 +1034,8 @@
         calcState.expr = "0";
         calcState.justEvaluated = false;
         calcExpression.textContent = "";
+        redirectPill.classList.add("hidden");
+        calcDisplay.classList.remove("ring-1", "ring-emerald-400/50", "text-emerald-200");
         setExpr("0", { checkRedirect: false });
       }
 
