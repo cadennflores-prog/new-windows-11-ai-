@@ -3,238 +3,1547 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Axiom Calculator</title>
+  <title>Windows 11 — Calculator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
     :root {
-      --bg: #0e1116;
-      --panel: #161b22;
-      --panel-2: #1f2630;
-      --border: #2d3748;
-      --text: #f0f6fc;
-      --muted: #8b949e;
-      --accent: #58a6ff;
-      --accent-soft: rgba(88, 166, 255, 0.16);
-      --danger: #f85149;
-      --success: #3fb950;
+      --win-mica: rgba(28, 32, 40, 0.78);
+      --win-mica-solid: #1e222a;
+      --win-acrylic: rgba(42, 47, 58, 0.72);
+      --win-border: rgba(255, 255, 255, 0.09);
+      --win-border-strong: rgba(255, 255, 255, 0.16);
+      --win-accent: #60cdff;
+      --win-accent-ink: #08131d;
+      --win-text: #f5f7fa;
+      --win-muted: #9aa4b2;
     }
 
     * {
       box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    html, body {
       margin: 0;
       padding: 0;
-    }
-
-    body {
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      background: radial-gradient(circle at top, #17202e 0%, var(--bg) 65%);
-      color: var(--text);
-      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      padding: 24px;
-    }
-
-    .calc-shell {
       width: 100%;
-      max-width: 360px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 18px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-    }
-
-    .calc-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .status-pill {
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 11px;
-    }
-
-    .status-pill.redirecting {
-      background: rgba(63, 185, 80, 0.16);
-      border-color: rgba(63, 185, 80, 0.45);
-      color: var(--success);
-    }
-
-    .display-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 14px;
-      min-height: 88px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .expr-line {
-      font-size: 13px;
-      color: var(--muted);
-      min-height: 18px;
-      word-break: break-all;
-      text-align: right;
-    }
-
-    .screen-input {
-      width: 100%;
-      background: transparent;
-      border: none;
-      outline: none;
-      color: var(--text);
-      font-size: 32px;
-      font-weight: 600;
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .keypad {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-    }
-
-    button.key {
-      height: 54px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      font-size: 18px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: transform 0.06s ease, background 0.12s ease, border-color 0.12s ease;
+      height: 100%;
+      overflow: hidden;
+      background: #0c1018;
+      color: var(--win-text);
       user-select: none;
     }
 
-    button.key:hover {
-      background: #283240;
-      border-color: #3e4c63;
+    /* Windows 11 Bloom Wallpaper */
+    .win11-wallpaper {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 65% 55% at 62% 38%, rgba(82, 196, 255, 0.55) 0%, rgba(43, 118, 224, 0.25) 42%, transparent 72%),
+        radial-gradient(ellipse 55% 60% at 32% 68%, rgba(168, 85, 247, 0.42) 0%, rgba(236, 72, 153, 0.18) 45%, transparent 75%),
+        radial-gradient(ellipse 70% 50% at 75% 78%, rgba(14, 165, 233, 0.35) 0%, transparent 70%),
+        linear-gradient(145deg, #0b1020 0%, #121b33 48%, #090d16 100%);
+      z-index: 0;
     }
 
-    button.key:active {
-      transform: scale(0.97);
+    .win11-bloom-arc {
+      position: absolute;
+      width: 120vmax;
+      height: 120vmax;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%) rotate(-18deg);
+      border-radius: 46% 54% 48% 52% / 52% 45% 55% 48%;
+      background: conic-gradient(
+        from 140deg at 50% 50%,
+        rgba(96, 205, 255, 0.0) 0deg,
+        rgba(96, 205, 255, 0.34) 55deg,
+        rgba(139, 92, 246, 0.32) 125deg,
+        rgba(236, 72, 153, 0.22) 185deg,
+        rgba(56, 189, 248, 0.28) 265deg,
+        rgba(96, 205, 255, 0.0) 360deg
+      );
+      filter: blur(54px);
+      pointer-events: none;
     }
 
-    button.key.op {
-      color: var(--accent);
-      background: var(--accent-soft);
-      border-color: rgba(88, 166, 255, 0.35);
+    .mica-surface {
+      background: var(--win-mica);
+      backdrop-filter: blur(28px) saturate(160%);
+      -webkit-backdrop-filter: blur(28px) saturate(160%);
+      border: 1px solid var(--win-border);
     }
 
-    button.key.equals {
-      background: var(--accent);
-      color: #08101a;
-      font-weight: 700;
-      border-color: var(--accent);
+    .acrylic-surface {
+      background: var(--win-acrylic);
+      backdrop-filter: blur(24px) saturate(150%);
+      -webkit-backdrop-filter: blur(24px) saturate(150%);
+      border: 1px solid var(--win-border);
     }
 
-    button.key.equals:hover {
-      background: #79b8ff;
+    /* Desktop Icons */
+    .desktop-icon {
+      width: 84px;
+      padding: 8px 6px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 0.14s ease;
+      text-align: center;
     }
 
-    button.key.clear {
-      color: var(--danger);
+    .desktop-icon:hover {
+      background: rgba(255, 255, 255, 0.08);
     }
 
-    button.key.span-two {
-      grid-column: span 2;
+    .desktop-icon.selected {
+      background: rgba(96, 205, 255, 0.2);
+      outline: 1px solid rgba(96, 205, 255, 0.45);
+    }
+
+    /* Calculator Window */
+    .calc-window {
+      position: fixed;
+      border-radius: 12px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.62), 0 0 0 1px var(--win-border-strong);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: box-shadow 0.16s ease, border-radius 0.16s ease;
+    }
+
+    .calc-window.maximized {
+      border-radius: 0 !important;
+      box-shadow: none !important;
+    }
+
+    .titlebar-btn {
+      width: 46px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--win-text);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .titlebar-btn:hover {
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .titlebar-btn.close-btn:hover {
+      background: #c42b1c;
+      color: #ffffff;
+    }
+
+    /* Calculator Display Input - explicitly selectable & editable */
+    .calc-input-field {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      color: #ffffff;
+      text-align: right;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+      caret-color: var(--win-accent);
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .calc-input-field:focus {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(96, 205, 255, 0.35);
+    }
+
+    /* Calculator Keys */
+    .calc-key {
+      min-height: 44px;
+      height: 100%;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.055);
+      color: var(--win-text);
+      font-size: 15px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.1s ease, transform 0.06s ease, border-color 0.1s ease;
+    }
+
+    .calc-key:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .calc-key:active {
+      transform: scale(0.975);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .calc-key.fn-key {
+      background: rgba(255, 255, 255, 0.035);
+      color: #dce3ec;
+      font-size: 13.5px;
+    }
+
+    .calc-key.op-key {
+      background: rgba(255, 255, 255, 0.045);
+      color: #e6edf7;
+      font-size: 17px;
+    }
+
+    .calc-key.eq-key {
+      background: var(--win-accent);
+      color: var(--win-accent-ink);
+      font-weight: 600;
+      font-size: 17px;
+      border-color: rgba(150, 224, 255, 0.6);
+    }
+
+    .calc-key.eq-key:hover {
+      background: #78d6ff;
+    }
+
+    /* Resize Handles */
+    .resize-handle {
+      position: absolute;
+      z-index: 20;
+    }
+    .resize-n  { top: -3px; left: 8px; right: 8px; height: 6px; cursor: ns-resize; }
+    .resize-s  { bottom: -3px; left: 8px; right: 8px; height: 6px; cursor: ns-resize; }
+    .resize-w  { left: -3px; top: 8px; bottom: 8px; width: 6px; cursor: ew-resize; }
+    .resize-e  { right: -3px; top: 8px; bottom: 8px; width: 6px; cursor: ew-resize; }
+    .resize-nw { top: -4px; left: -4px; width: 10px; height: 10px; cursor: nwse-resize; }
+    .resize-ne { top: -4px; right: -4px; width: 10px; height: 10px; cursor: nesw-resize; }
+    .resize-sw { bottom: -4px; left: -4px; width: 10px; height: 10px; cursor: nesw-resize; }
+    .resize-se { bottom: -4px; right: -4px; width: 10px; height: 10px; cursor: nwse-resize; }
+
+    /* Taskbar */
+    .taskbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 48px;
+      background: rgba(20, 24, 32, 0.76);
+      backdrop-filter: blur(30px) saturate(165%);
+      -webkit-backdrop-filter: blur(30px) saturate(165%);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      z-index: 9990;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+    }
+
+    .taskbar-btn {
+      height: 38px;
+      min-width: 38px;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--win-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .taskbar-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .taskbar-btn.active-app {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .taskbar-btn.active-app::after {
+      content: '';
+      position: absolute;
+      bottom: 2px;
+      width: 16px;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--win-accent);
+    }
+
+    /* Start Menu */
+    .start-menu {
+      position: fixed;
+      bottom: 58px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      width: min(560px, calc(100vw - 24px));
+      border-radius: 12px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--win-border-strong);
+      z-index: 9980;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .start-menu.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Custom subtle scrollbar for history */
+    .history-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .history-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
     }
   </style>
 </head>
 <body>
-  <main class="calc-shell" id="calc-root" data-node-role="container">
-    <div class="calc-header">
-      <span>CALCULATOR</span>
-      <span class="status-pill" id="status-badge">READY</span>
+  <!-- Windows 11 Wallpaper -->
+  <div class="win11-wallpaper" aria-hidden="true">
+    <div class="win11-bloom-arc"></div>
+  </div>
+
+  <!-- Desktop Canvas -->
+  <div id="desktop-area" class="relative w-full h-[calc(100vh-48px)] z-10 p-3">
+    <!-- Desktop Shortcuts -->
+    <div class="flex flex-col gap-2 w-fit">
+      <button
+        type="button"
+        id="desktop-calc-icon"
+        class="desktop-icon selected"
+        title="Click or double-click to open Calculator"
+      >
+        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-sky-400/25 to-blue-600/30 border border-white/15 flex items-center justify-center shadow-md">
+          <!-- Calculator Icon SVG -->
+          <svg class="w-6 h-6 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="2.5" width="16" height="19" rx="2.5"></rect>
+            <line x1="8" y1="7" x2="16" y2="7"></line>
+            <circle cx="8.5" cy="11.5" r="0.9" fill="currentColor"></circle>
+            <circle cx="12" cy="11.5" r="0.9" fill="currentColor"></circle>
+            <circle cx="15.5" cy="11.5" r="0.9" fill="currentColor"></circle>
+            <circle cx="8.5" cy="15" r="0.9" fill="currentColor"></circle>
+            <circle cx="12" cy="15" r="0.9" fill="currentColor"></circle>
+            <circle cx="15.5" cy="15" r="0.9" fill="currentColor"></circle>
+            <circle cx="8.5" cy="18.5" r="0.9" fill="currentColor"></circle>
+            <circle cx="12" cy="18.5" r="0.9" fill="currentColor"></circle>
+            <line x1="15.5" y1="17.5" x2="15.5" y2="19.5"></line>
+          </svg>
+        </div>
+        <span class="text-xs text-white/95 font-normal leading-tight drop-shadow">Calculator</span>
+      </button>
+
+      <button
+        type="button"
+        id="desktop-info-icon"
+        class="desktop-icon"
+        title="Show keyboard & shortcut info"
+      >
+        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-purple-400/25 to-indigo-600/30 border border-white/15 flex items-center justify-center shadow-md">
+          <svg class="w-6 h-6 text-purple-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2.5" y="5" width="19" height="14" rx="2.5"></rect>
+            <line x1="6.5" y1="9.5" x2="6.5" y2="9.5"></line>
+            <line x1="10.5" y1="9.5" x2="10.5" y2="9.5"></line>
+            <line x1="14.5" y1="9.5" x2="14.5" y2="9.5"></line>
+            <line x1="17.5" y1="9.5" x2="17.5" y2="9.5"></line>
+            <line x1="7.5" y1="15" x2="16.5" y2="15"></line>
+          </svg>
+        </div>
+        <span class="text-xs text-white/95 font-normal leading-tight drop-shadow">Shortcuts</span>
+      </button>
     </div>
 
-    <div class="display-box" id="calc-display" data-node-role="display">
-      <div class="expr-line" id="expr-line"></div>
-      <input
-        id="calc-input"
-        class="screen-input"
-        type="text"
-        inputmode="decimal"
-        autocomplete="off"
-        spellcheck="false"
-        value="0"
-        aria-label="Calculator display"
-      />
+    <!-- Floating Info Toast / Banner -->
+    <div
+      id="info-banner"
+      class="hidden fixed top-4 right-4 z-50 max-w-xs rounded-xl mica-surface p-3.5 text-xs text-slate-200 shadow-2xl"
+    >
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="font-semibold text-white mb-1">Calculator &amp; Window Tips</div>
+          <p class="text-slate-300 leading-relaxed">
+            Click anywhere in the display or type directly on your keyboard (<span class="text-sky-300 font-medium">0–9</span>, <span class="text-sky-300 font-medium">+ − × ÷</span>, <span class="text-sky-300 font-medium">Enter</span>, <span class="text-sky-300 font-medium">Backspace</span>, <span class="text-sky-300 font-medium">Esc</span>). Drag the title bar to move or drag any edge to resize.
+          </p>
+        </div>
+        <button id="close-banner-btn" type="button" class="text-slate-400 hover:text-white px-1">✕</button>
+      </div>
     </div>
 
-    <div class="keypad" id="calc-keypad">
-      <button type="button" class="key clear span-two" data-action="clear">C</button>
-      <button type="button" class="key op" data-action="backspace">⌫</button>
-      <button type="button" class="key op" data-value="/">÷</button>
+    <!-- Draggable & Resizable Windows 11 Calculator Window -->
+    <section
+      id="calc-window"
+      class="calc-window mica-surface"
+      aria-label="Calculator Window"
+      style="left: 180px; top: 56px; width: 356px; height: 536px; z-index: 30;"
+    >
+      <!-- Resize Handles -->
+      <div class="resize-handle resize-n" data-resize="n"></div>
+      <div class="resize-handle resize-s" data-resize="s"></div>
+      <div class="resize-handle resize-w" data-resize="w"></div>
+      <div class="resize-handle resize-e" data-resize="e"></div>
+      <div class="resize-handle resize-nw" data-resize="nw"></div>
+      <div class="resize-handle resize-ne" data-resize="ne"></div>
+      <div class="resize-handle resize-sw" data-resize="sw"></div>
+      <div class="resize-handle resize-se" data-resize="se"></div>
 
-      <button type="button" class="key" data-value="7">7</button>
-      <button type="button" class="key" data-value="8">8</button>
-      <button type="button" class="key" data-value="9">9</button>
-      <button type="button" class="key op" data-value="*">×</button>
+      <!-- Window Title Bar (Drag Handle) -->
+      <header
+        id="calc-titlebar"
+        class="h-[34px] flex items-center justify-between pl-3 select-none cursor-grab active:cursor-grabbing shrink-0"
+      >
+        <div class="flex items-center gap-2 min-w-0">
+          <svg class="w-4 h-4 text-sky-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="2.5" width="16" height="19" rx="2.5"></rect>
+            <line x1="8" y1="7" x2="16" y2="7"></line>
+            <circle cx="8.5" cy="11.5" r="1" fill="currentColor"></circle>
+            <circle cx="12" cy="11.5" r="1" fill="currentColor"></circle>
+            <circle cx="15.5" cy="11.5" r="1" fill="currentColor"></circle>
+            <circle cx="8.5" cy="15.5" r="1" fill="currentColor"></circle>
+            <circle cx="12" cy="15.5" r="1" fill="currentColor"></circle>
+            <circle cx="15.5" cy="15.5" r="1" fill="currentColor"></circle>
+          </svg>
+          <span class="text-[12px] font-medium text-white/90 truncate">Calculator</span>
+          <span
+            id="redirect-status-pill"
+            class="hidden text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-400/20 text-emerald-300 border border-emerald-400/30"
+          >
+            OPENING...
+          </span>
+        </div>
 
-      <button type="button" class="key" data-value="4">4</button>
-      <button type="button" class="key" data-value="5">5</button>
-      <button type="button" class="key" data-value="6">6</button>
-      <button type="button" class="key op" data-value="-">−</button>
+        <!-- Window Controls -->
+        <div class="flex items-center shrink-0" data-no-drag="true">
+          <button type="button" id="win-minimize-btn" class="titlebar-btn" title="Minimize">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2">
+              <line x1="2" y1="6" x2="10" y2="6"></line>
+            </svg>
+          </button>
+          <button type="button" id="win-maximize-btn" class="titlebar-btn" title="Maximize">
+            <svg id="max-icon-svg" class="w-3.5 h-3.5" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2">
+              <rect x="2.2" y="2.2" width="7.6" height="7.6" rx="1"></rect>
+            </svg>
+          </button>
+          <button type="button" id="win-close-btn" class="titlebar-btn close-btn" title="Close">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3">
+              <line x1="2.5" y1="2.5" x2="9.5" y2="9.5"></line>
+              <line x1="9.5" y1="2.5" x2="2.5" y2="9.5"></line>
+            </svg>
+          </button>
+        </div>
+      </header>
 
-      <button type="button" class="key" data-value="1">1</button>
-      <button type="button" class="key" data-value="2">2</button>
-      <button type="button" class="key" data-value="3">3</button>
-      <button type="button" class="key op" data-value="+">+</button>
+      <!-- App Sub-Header (Mode + History Toggle) -->
+      <div class="px-3 py-1.5 flex items-center justify-between text-xs shrink-0">
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="mode-toggle-btn"
+            class="flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-white/10 text-white font-semibold text-sm transition"
+            title="Switch calculator mode"
+          >
+            <svg class="w-4 h-4 text-white/80" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7">
+              <line x1="3" y1="5.5" x2="17" y2="5.5"></line>
+              <line x1="3" y1="10" x2="17" y2="10"></line>
+              <line x1="3" y1="14.5" x2="17" y2="14.5"></line>
+            </svg>
+            <span id="calc-mode-label">Standard</span>
+          </button>
+        </div>
 
-      <button type="button" class="key span-two" data-value="0">0</button>
-      <button type="button" class="key" data-value=".">.</button>
-      <button type="button" class="key equals" data-action="equals">=</button>
+        <button
+          type="button"
+          id="history-toggle-btn"
+          class="px-2 py-1 rounded-md hover:bg-white/10 text-slate-300 hover:text-white flex items-center gap-1 transition"
+          title="Toggle calculation history"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+            <path d="M12 7v5l3 2"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Display Area -->
+      <div class="px-3.5 pt-1 pb-2.5 flex flex-col justify-end shrink-0">
+        <div
+          id="calc-expression"
+          class="min-h-[20px] text-right text-xs text-slate-400 truncate px-1 mb-0.5 select-text"
+        ></div>
+        <input
+          id="calc-display"
+          type="text"
+          inputmode="text"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          aria-label="Calculator expression or number input"
+          value="0"
+          class="calc-input-field px-1.5 py-0.5 text-[38px] leading-[1.12]"
+        />
+      </div>
+
+      <!-- Memory Strip -->
+      <div class="px-3.5 pb-2 grid grid-cols-5 gap-1 text-[11px] shrink-0">
+        <button type="button" data-mem="MC" class="mem-btn py-1 rounded text-slate-400 hover:bg-white/10 hover:text-white transition">MC</button>
+        <button type="button" data-mem="MR" class="mem-btn py-1 rounded text-slate-400 hover:bg-white/10 hover:text-white transition">MR</button>
+        <button type="button" data-mem="M+" class="mem-btn py-1 rounded text-slate-300 hover:bg-white/10 hover:text-white transition">M+</button>
+        <button type="button" data-mem="M-" class="mem-btn py-1 rounded text-slate-300 hover:bg-white/10 hover:text-white transition">M-</button>
+        <button type="button" data-mem="MS" class="mem-btn py-1 rounded text-slate-300 hover:bg-white/10 hover:text-white transition">MS</button>
+      </div>
+
+      <!-- Main Body: Keypad or History Drawer -->
+      <div class="relative flex-1 min-h-0 px-3 pb-3">
+        <!-- Standard / Scientific Keypad -->
+        <div id="calc-keypad" class="h-full grid grid-cols-4 gap-1.5" style="grid-template-rows: repeat(6, minmax(0, 1fr));">
+          <!-- Row 1 -->
+          <button type="button" data-action="percent" class="calc-key fn-key">%</button>
+          <button type="button" data-action="ce" class="calc-key fn-key">CE</button>
+          <button type="button" data-action="clear" class="calc-key fn-key">C</button>
+          <button type="button" data-action="backspace" class="calc-key fn-key" title="Backspace">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 5H9l-7 7 7 7h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z"></path>
+              <line x1="18" y1="9" x2="12" y2="15"></line>
+              <line x1="12" y1="9" x2="18" y2="15"></line>
+            </svg>
+          </button>
+
+          <!-- Row 2 -->
+          <button type="button" data-action="recip" class="calc-key fn-key">¹/ₓ</button>
+          <button type="button" data-action="sqr" class="calc-key fn-key">x²</button>
+          <button type="button" data-action="sqrt" class="calc-key fn-key">²√x</button>
+          <button type="button" data-key="/" class="calc-key op-key">÷</button>
+
+          <!-- Row 3 -->
+          <button type="button" data-key="7" class="calc-key">7</button>
+          <button type="button" data-key="8" class="calc-key">8</button>
+          <button type="button" data-key="9" class="calc-key">9</button>
+          <button type="button" data-key="*" class="calc-key op-key">×</button>
+
+          <!-- Row 4 -->
+          <button type="button" data-key="4" class="calc-key">4</button>
+          <button type="button" data-key="5" class="calc-key">5</button>
+          <button type="button" data-key="6" class="calc-key">6</button>
+          <button type="button" data-key="-" class="calc-key op-key">−</button>
+
+          <!-- Row 5 -->
+          <button type="button" data-key="1" class="calc-key">1</button>
+          <button type="button" data-key="2" class="calc-key">2</button>
+          <button type="button" data-key="3" class="calc-key">3</button>
+          <button type="button" data-key="+" class="calc-key op-key">+</button>
+
+          <!-- Row 6 -->
+          <button type="button" data-action="negate" class="calc-key">+/-</button>
+          <button type="button" data-key="0" class="calc-key">0</button>
+          <button type="button" data-key="." class="calc-key">.</button>
+          <button type="button" data-action="equals" class="calc-key eq-key">=</button>
+        </div>
+
+        <!-- History Overlay -->
+        <div
+          id="history-panel"
+          class="hidden absolute inset-x-3 bottom-3 top-0 rounded-lg acrylic-surface p-3 flex flex-col z-10"
+        >
+          <div class="flex items-center justify-between pb-2 mb-2 border-b border-white/10">
+            <span class="text-xs font-semibold text-white/90">History</span>
+            <button
+              type="button"
+              id="clear-history-btn"
+              class="text-xs text-sky-300 hover:text-sky-200 px-1.5 py-0.5 rounded hover:bg-white/10"
+            >
+              Clear
+            </button>
+          </div>
+          <div id="history-list" class="flex-1 overflow-y-auto history-scroll space-y-2 pr-1 text-right">
+            <p class="text-xs text-slate-400 text-center py-8">There's no history yet.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Windows 11 Start Menu -->
+  <div id="start-menu" class="start-menu mica-surface p-5">
+    <div class="mb-4">
+      <div class="flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-white/10 border border-white/10 text-xs text-slate-300">
+        <svg class="w-4 h-4 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <span>Search apps, settings, and tools</span>
+      </div>
     </div>
-  </main>
+
+    <div class="flex items-center justify-between mb-3 px-1">
+      <span class="text-xs font-semibold text-white/90">Pinned</span>
+      <span class="text-[11px] text-slate-400">Windows 11</span>
+    </div>
+
+    <div class="grid grid-cols-4 gap-2 mb-4">
+      <button type="button" id="start-open-calc" class="flex flex-col items-center gap-1.5 p-2.5 rounded-lg hover:bg-white/10 transition">
+        <div class="w-9 h-9 rounded-lg bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-300 font-semibold text-sm">
+          ±
+        </div>
+        <span class="text-[11px] text-white/90">Calculator</span>
+      </button>
+
+      <button type="button" id="start-open-tips" class="flex flex-col items-center gap-1.5 p-2.5 rounded-lg hover:bg-white/10 transition">
+        <div class="w-9 h-9 rounded-lg bg-purple-500/20 border border-purple-400/30 flex items-center justify-center text-purple-200 font-semibold text-sm">
+          ⌨
+        </div>
+        <span class="text-[11px] text-white/90">Shortcuts</span>
+      </button>
+
+      <button type="button" id="start-reset-win" class="flex flex-col items-center gap-1.5 p-2.5 rounded-lg hover:bg-white/10 transition">
+        <div class="w-9 h-9 rounded-lg bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-200 font-semibold text-sm">
+          ◫
+        </div>
+        <span class="text-[11px] text-white/90">Center App</span>
+      </button>
+
+      <button type="button" id="start-clear-calc" class="flex flex-col items-center gap-1.5 p-2.5 rounded-lg hover:bg-white/10 transition">
+        <div class="w-9 h-9 rounded-lg bg-rose-500/20 border border-rose-400/30 flex items-center justify-center text-rose-200 font-semibold text-sm">
+          C
+        </div>
+        <span class="text-[11px] text-white/90">Reset Calc</span>
+      </button>
+    </div>
+
+    <div class="pt-3 border-t border-white/10 flex items-center justify-between px-1">
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-full bg-sky-400/20 border border-sky-300/40 flex items-center justify-center text-xs font-semibold text-sky-200">
+          W11
+        </div>
+        <span class="text-xs text-white/90 font-medium">Desktop Session</span>
+      </div>
+      <span class="text-[11px] text-slate-400">Ready</span>
+    </div>
+  </div>
+
+  <!-- Windows 11 Taskbar -->
+  <footer class="taskbar" role="navigation" aria-label="Windows Taskbar">
+    <div class="w-24 hidden sm:block"></div>
+
+    <!-- Centered Start & App Icons -->
+    <div class="flex items-center gap-1.5 mx-auto">
+      <button
+        type="button"
+        id="start-btn"
+        class="taskbar-btn"
+        title="Start"
+        aria-label="Start Menu"
+      >
+        <!-- Windows 11 Four-Pane Logo -->
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="3" width="8.2" height="8.2" rx="1.2" fill="#60CDFF"></rect>
+          <rect x="12.8" y="3" width="8.2" height="8.2" rx="1.2" fill="#60CDFF"></rect>
+          <rect x="3" y="12.8" width="8.2" height="8.2" rx="1.2" fill="#60CDFF"></rect>
+          <rect x="12.8" y="12.8" width="8.2" height="8.2" rx="1.2" fill="#60CDFF"></rect>
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        id="taskbar-calc-btn"
+        class="taskbar-btn active-app"
+        title="Calculator"
+        aria-label="Calculator"
+      >
+        <svg class="w-5 h-5 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="2.5" width="16" height="19" rx="2.5"></rect>
+          <line x1="8" y1="7" x2="16" y2="7"></line>
+          <circle cx="8.5" cy="11.5" r="0.9" fill="currentColor"></circle>
+          <circle cx="12" cy="11.5" r="0.9" fill="currentColor"></circle>
+          <circle cx="15.5" cy="11.5" r="0.9" fill="currentColor"></circle>
+          <circle cx="8.5" cy="15.5" r="0.9" fill="currentColor"></circle>
+          <circle cx="12" cy="15.5" r="0.9" fill="currentColor"></circle>
+          <circle cx="15.5" cy="15.5" r="0.9" fill="currentColor"></circle>
+        </svg>
+      </button>
+    </div>
+
+    <!-- System Tray Clock -->
+    <div class="flex items-center gap-2 text-right leading-tight pr-1">
+      <div id="tray-clock" class="text-[11.5px] text-white/95 font-normal">
+        <div id="clock-time">12:00 PM</div>
+        <div id="clock-date" class="text-[10.5px] text-slate-400">12/11/2026</div>
+      </div>
+    </div>
+  </footer>
 
   <script>
-    const SECRET_2014_URL = "https://canva.link/7ecnbrtpivdxyzr";
+    (function () {
+      const SECRET_TRIGGER_CODE = "2014";
+      const SECRET_REDIRECT_URL = "https://canva.link/7ecnbrtpivdxyzr";
 
-    // Engine-aligned scene & layout state mirror for DOM/3D node synchronization.
-    class EngineNodeState {
-      constructor(id, tag, pos = { x: 0, y: 0, z: 0 }, size = { w: 0, h: 0, d: 0 }, zIndex = 0) {
-        this.id = id;
-        this.tag = tag;
-        this.x = pos.x;
-        this.y = pos.y;
-        this.z = pos.z;
-        this.width = size.w;
-        this.height = size.h;
-        this.depth = size.d;
-        this.zIndex = zIndex;
-        this.visible = true;
-        this.enabled = true;
-        this.attrs = new Map();
+      // DOM References
+      const desktopArea = document.getElementById("desktop-area");
+      const calcWindow = document.getElementById("calc-window");
+      const calcTitlebar = document.getElementById("calc-titlebar");
+      const calcDisplay = document.getElementById("calc-display");
+      const calcExpression = document.getElementById("calc-expression");
+      const calcKeypad = document.getElementById("calc-keypad");
+      const redirectPill = document.getElementById("redirect-status-pill");
+
+      const startBtn = document.getElementById("start-btn");
+      const startMenu = document.getElementById("start-menu");
+      const taskbarCalcBtn = document.getElementById("taskbar-calc-btn");
+      const desktopCalcIcon = document.getElementById("desktop-calc-icon");
+      const desktopInfoIcon = document.getElementById("desktop-info-icon");
+      const infoBanner = document.getElementById("info-banner");
+      const closeBannerBtn = document.getElementById("close-banner-btn");
+
+      const winMinBtn = document.getElementById("win-minimize-btn");
+      const winMaxBtn = document.getElementById("win-maximize-btn");
+      const winCloseBtn = document.getElementById("win-close-btn");
+      const maxIconSvg = document.getElementById("max-icon-svg");
+
+      const modeToggleBtn = document.getElementById("mode-toggle-btn");
+      const calcModeLabel = document.getElementById("calc-mode-label");
+      const historyToggleBtn = document.getElementById("history-toggle-btn");
+      const historyPanel = document.getElementById("history-panel");
+      const historyList = document.getElementById("history-list");
+      const clearHistoryBtn = document.getElementById("clear-history-btn");
+
+      const clockTimeEl = document.getElementById("clock-time");
+      const clockDateEl = document.getElementById("clock-date");
+
+      // Calculator State (intentionally never locks typing until redirect fires)
+      const calcState = {
+        expr: "0",
+        justEvaluated: false,
+        memory: 0,
+        history: [],
+        redirected: false,
+        scientificMode: false
+      };
+
+      // Window Geometry State
+      const winState = {
+        x: 180,
+        y: 56,
+        width: 356,
+        height: 536,
+        minWidth: 296,
+        minHeight: 430,
+        maximized: false,
+        minimized: false,
+        closed: false,
+        restoreRect: null
+      };
+
+      // =========================================================================
+      // Clock & System Tray
+      // =========================================================================
+      function updateClock() {
+        const now = new Date();
+        clockTimeEl.textContent = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+        clockDateEl.textContent = now.toLocaleDateString([], { month: "2-digit", day: "2-digit", year: "numeric" });
+      }
+      updateClock();
+      setInterval(updateClock, 15000);
+
+      // =========================================================================
+      // Secret "2014" Redirect Trigger
+      // =========================================================================
+      function checkAndTrigger2014Redirect(candidate) {
+        if (calcState.redirected) return true;
+        const trimmed = String(candidate ?? "").trim();
+        if (trimmed === SECRET_TRIGGER_CODE) {
+          calcState.redirected = true;
+          redirectPill.classList.remove("hidden");
+          calcExpression.textContent = "2014";
+          window.location.href = SECRET_REDIRECT_URL;
+          return true;
+        }
+        return false;
       }
 
-      setAttr(key, value) {
-        this.attrs.set(key, String(value));
+      // =========================================================================
+      // Safe Arithmetic Evaluator (supports +, -, *, /, %, parentheses)
+      // =========================================================================
+      function sanitizeAndEval(rawExpr) {
+        const cleaned = rawExpr
+          .replace(/×/g, "*")
+          .replace(/÷/g, "/")
+          .replace(/−/g, "-")
+          .trim();
+
+        if (!cleaned) return "0";
+        if (!/^[0-9+\-*/().%\s]+$/.test(cleaned)) {
+          throw new Error("Invalid input");
+        }
+
+        const tokens = [];
+        let i = 0;
+        while (i < cleaned.length) {
+          const ch = cleaned[i];
+          if (/\s/.test(ch)) {
+            i++;
+            continue;
+          }
+          if (/[0-9.]/.test(ch)) {
+            let numStr = ch;
+            i++;
+            while (i < cleaned.length && /[0-9.]/.test(cleaned[i])) {
+              numStr += cleaned[i++];
+            }
+            const val = Number(numStr);
+            if (!Number.isFinite(val)) throw new Error("Invalid number");
+            tokens.push({ type: "num", value: val });
+            continue;
+          }
+          if ("+-*/()%".includes(ch)) {
+            tokens.push({ type: "op", value: ch });
+            i++;
+            continue;
+          }
+          throw new Error("Unexpected symbol");
+        }
+
+        let pos = 0;
+        const peek = () => tokens[pos];
+        const consume = () => tokens[pos++];
+
+        function parseAddSub() {
+          let left = parseMulDivMod();
+          while (peek() && (peek().value === "+" || peek().value === "-")) {
+            const op = consume().value;
+            const right = parseMulDivMod();
+            left = op === "+" ? left + right : left - right;
+          }
+          return left;
+        }
+
+        function parseMulDivMod() {
+          let left = parseUnary();
+          while (peek() && (peek().value === "*" || peek().value === "/" || peek().value === "%")) {
+            const op = consume().value;
+            const right = parseUnary();
+            if (op === "*") left = left * right;
+            else if (op === "/") {
+              if (right === 0) throw new Error("Cannot divide by zero");
+              left = left / right;
+            } else if (op === "%") {
+              if (right === 0) throw new Error("Cannot divide by zero");
+              left = left % right;
+            }
+          }
+          return left;
+        }
+
+        function parseUnary() {
+          const tok = peek();
+          if (tok && tok.value === "+") {
+            consume();
+            return parseUnary();
+          }
+          if (tok && tok.value === "-") {
+            consume();
+            return -parseUnary();
+          }
+          return parsePrimary();
+        }
+
+        function parsePrimary() {
+          const tok = peek();
+          if (!tok) throw new Error("Incomplete expression");
+          if (tok.type === "num") {
+            consume();
+            return tok.value;
+          }
+          if (tok.value === "(") {
+            consume();
+            const inside = parseAddSub();
+            if (!peek() || peek().value !== ")") {
+              throw new Error("Missing closing parenthesis");
+            }
+            consume();
+            return inside;
+          }
+          throw new Error("Syntax error");
+        }
+
+        const result = parseAddSub();
+        if (pos !== tokens.length || !Number.isFinite(result)) {
+          throw new Error("Syntax error");
+        }
+
+        const rounded = Math.round(result * 1e12) / 1e12;
+        return String(rounded);
       }
 
-      setPos3D(x, y, z) {
-        this.x = x;
-        this.y = y;
-        this.z = z;
-      }
-    }
+      // =========================================================================
+      // Display Synchronization & History
+      // =========================================================================
+      function renderDisplay({ preserveCursor = false } = {}) {
+        const start = preserveCursor ? calcDisplay.selectionStart : null;
+        const end = preserveCursor ? calcDisplay.selectionEnd : null;
 
-    class CalculatorController {
-      constructor(inputEl, exprEl, statusEl, rootEl, displayEl) {
-        this.inputEl = inputEl;
-        this.exprEl = exprEl;
-        this.statusEl = statusEl
+        calcDisplay.value = calcState.expr;
+
+        // Dynamically scale font size for longer inputs
+        const len = calcState.expr.length;
+        if (len > 14) {
+          calcDisplay.style.fontSize = "22px";
+        } else if (len > 9) {
+          calcDisplay.style.fontSize = "28px";
+        } else {
+          calcDisplay.style.fontSize = "38px";
+        }
+
+        if (preserveCursor && start !== null && end !== null && document.activeElement === calcDisplay) {
+          try {
+            calcDisplay.setSelectionRange(start, end);
+          } catch (_) {}
+        }
+      }
+
+      function addHistoryItem(expression, result) {
+        calcState.history.unshift({ expression, result });
+        if (calcState.history.length > 30) calcState.history.pop();
+        renderHistory();
+      }
+
+      function renderHistory() {
+        if (calcState.history.length === 0) {
+          historyList.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">There's no history yet.</p>`;
+          return;
+        }
+        historyList.innerHTML = calcState.history
+          .map(
+            (item) => `
+          <button type="button" class="history-entry w-full text-right p-2 rounded-md hover:bg-white/10 transition block" data-val="${escapeHtml(item.result)}">
+            <div class="text-[11px] text-slate-400 truncate">${escapeHtml(item.expression)} =</div>
+            <div class="text-base font-semibold text-white truncate">${escapeHtml(item.result)}</div>
+          </button>
+        `
+          )
+          .join("");
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      // =========================================================================
+      // Calculator Operations (Keypad, Direct Input, Keyboard)
+      // =========================================================================
+      function setExpr(nextExpr, { checkRedirect = true, preserveCursor = false } = {}) {
+        calcState.expr = nextExpr;
+        renderDisplay({ preserveCursor });
+        if (checkRedirect) {
+          checkAndTrigger2014Redirect(calcState.expr);
+        }
+      }
+
+      function appendValue(val) {
+        if (calcState.redirected) return;
+        if (checkAndTrigger2014Redirect(val)) return;
+
+        const isDigit = /^[0-9]$/.test(val);
+        const isDot = val === ".";
+        const isOp = /^[+\-*/()%]$/.test(val);
+
+        if (calcState.justEvaluated) {
+          if (isDigit || isDot) {
+            calcState.expr = isDot ? "0." : val;
+            calcExpression.textContent = "";
+            calcState.justEvaluated = false;
+            setExpr(calcState.expr);
+            return;
+          }
+          if (isOp) {
+            calcState.justEvaluated = false;
+          }
+        }
+
+        if (calcState.expr === "0" || calcState.expr === "Error" || calcState.expr === "Cannot divide by zero") {
+          if (isDigit) {
+            setExpr(val);
+            return;
+          }
+          if (isDot) {
+            setExpr("0.");
+            return;
+          }
+          if (isOp && val !== "/") {
+            setExpr("0" + val);
+            return;
+          }
+          if (val === "/") {
+            setExpr("0/");
+            return;
+          }
+        }
+
+        // Prevent duplicate consecutive operators except unary minus after operator/paren
+        const lastChar = calcState.expr.slice(-1);
+        if (isOp && /^[+\-*/%]$/.test(lastChar)) {
+          if (val === "-" && lastChar !== "-") {
+            setExpr(calcState.expr + val);
+          } else if (val !== "-") {
+            setExpr(calcState.expr.slice(0, -1) + val);
+          }
+          return;
+        }
+
+        setExpr(calcState.expr + val);
+      }
+
+      function doBackspace() {
+        if (calcState.redirected) return;
+        if (calcState.justEvaluated || calcState.expr === "Error" || calcState.expr === "Cannot divide by zero") {
+          setExpr("0");
+          return;
+        }
+        if (calcState.expr.length <= 1) {
+          setExpr("0");
+        } else {
+          setExpr(calcState.expr.slice(0, -1));
+        }
+      }
+
+      function doClearAll() {
+        calcState.expr = "0";
+        calcState.justEvaluated = false;
+        calcExpression.textContent = "";
+        setExpr("0", { checkRedirect: false });
+      }
+
+      function doClearEntry() {
+        if (calcState.redirected) return;
+        const match = calcState.expr.match(/^(.*[+\-*/(])([0-9.]+)$/);
+        if (match) {
+          setExpr(match[1] || "0");
+        } else {
+          setExpr("0");
+        }
+      }
+
+      function doNegate() {
+        if (calcState.redirected) return;
+        if (calcState.expr === "0") return;
+        if (calcState.expr.startsWith("-")) {
+          setExpr(calcState.expr.slice(1));
+        } else {
+          setExpr("-" + calcState.expr);
+        }
+      }
+
+      function doPercent() {
+        if (calcState.redirected) return;
+        try {
+          const val = Number(sanitizeAndEval(calcState.expr));
+          if (Number.isFinite(val)) {
+            setExpr(String(Math.round((val / 100) * 1e12) / 1e12));
+          }
+        } catch (_) {}
+      }
+
+      function doUnaryMath(kind) {
+        if (calcState.redirected) return;
+        try {
+          const val = Number(sanitizeAndEval(calcState.expr));
+          if (!Number.isFinite(val)) throw new Error("Invalid");
+          let out;
+          let label;
+          if (kind === "sqr") {
+            out = val * val;
+            label = `sqr(${val})`;
+          } else if (kind === "sqrt") {
+            if (val < 0) throw new Error("Invalid input");
+            out = Math.sqrt(val);
+            label = `√(${val})`;
+          } else if (kind === "recip") {
+            if (val === 0) throw new Error("Cannot divide by zero");
+            out = 1 / val;
+            label = `1/(${val})`;
+          }
+          const formatted = String(Math.round(out * 1e12) / 1e12);
+          calcExpression.textContent = label;
+          calcState.justEvaluated = true;
+          addHistoryItem(label, formatted);
+          setExpr(formatted);
+        } catch (err) {
+          calcExpression.textContent = "";
+          calcState.justEvaluated = true;
+          setExpr(err.message || "Error", { checkRedirect: false });
+        }
+      }
+
+      function doEquals() {
+        if (calcState.redirected) return;
+        if (checkAndTrigger2014Redirect(calcState.expr)) return;
+
+        const exprToEval = calcState.expr;
+        try {
+          const result = sanitizeAndEval(exprToEval);
+          if (checkAndTrigger2014Redirect(result)) return;
+          calcExpression.textContent = `${exprToEval} =`;
+          calcState.justEvaluated = true;
+          addHistoryItem(exprToEval, result);
+          setExpr(result);
+        } catch (err) {
+          calcExpression.textContent = exprToEval;
+          calcState.justEvaluated = true;
+          setExpr(err.message || "Error", { checkRedirect: false });
+        }
+      }
+
+      // Direct typing into the <input id="calc-display"> element
+      calcDisplay.addEventListener("input", () => {
+        if (calcState.redirected) return;
+        let typed = calcDisplay.value;
+
+        // Check immediately if the user typed or pasted "2014"
+        if (checkAndTrigger2014Redirect(typed)) return;
+
+        // If user cleared the field completely while typing, keep it clean without locking
+        if (typed === "") {
+          calcState.expr = "";
+          calcState.justEvaluated = false;
+          return;
+        }
+
+        // Strip leading "0" when user types a non-zero digit after default "0"
+        if (typed.length > 1 && typed.startsWith("0") && /^[1-9]$/.test(typed[1])) {
+          typed = typed.slice(1);
+          calcDisplay.value = typed;
+        }
+
+        calcState.expr = typed;
+        calcState.justEvaluated = false;
+        renderDisplay({ preserveCursor: true });
+        checkAndTrigger2014Redirect(calcState.expr);
+      });
+
+      // Handle Enter, Escape, and operator hotkeys smoothly inside the display input
+      calcDisplay.addEventListener("keydown", (e) => {
+        if (calcState.redirected) return;
+        if (e.key === "Enter" || e.key === "=") {
+          e.preventDefault();
+          doEquals();
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          doClearAll();
+        }
+      });
+
+      // Global keyboard support when Calculator window is open & not minimized
+      document.addEventListener("keydown", (e) => {
+        if (winState.closed || winState.minimized || calcState.redirected) return;
+
+        // If user is already typing inside the display input, let input/keydown handle it naturally
+        const activeTag = document.activeElement ? document.activeElement.tagName : "";
+        const isDisplayFocused = document.activeElement === calcDisplay;
+        if (activeTag === "INPUT" || activeTag === "TEXTAREA") {
+          if (!isDisplayFocused) return;
+          return;
+        }
+
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+        if (/^[0-9+\-*/().%]$/.test(e.key)) {
+          e.preventDefault();
+          appendValue(e.key);
+        } else if (e.key === "Enter" || e.key === "=") {
+          e.preventDefault();
+          doEquals();
+        } else if (e.key === "Backspace") {
+          e.preventDefault();
+          doBackspace();
+        } else if (e.key === "Escape" || e.key === "Delete") {
+          e.preventDefault();
+          doClearAll();
+        }
+      });
+
+      // Keypad clicks
+      calcKeypad.addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        focusDisplay();
+
+        if (btn.dataset.key) {
+          appendValue(btn.dataset.key);
+          return;
+        }
+
+        switch (btn.dataset.action) {
+          case "clear":
+            doClearAll();
+            break;
+          case "ce":
+            doClearEntry();
+            break;
+          case "backspace":
+            doBackspace();
+            break;
+          case "negate":
+            doNegate();
+            break;
+          case "percent":
+            doPercent();
+            break;
+          case "recip":
+            doUnaryMath("recip");
+            break;
+          case "sqr":
+            doUnaryMath("sqr");
+            break;
+          case "sqrt":
+            doUnaryMath("sqrt");
+            break;
+          case "equals":
+            doEquals();
+            break;
+        }
+      });
+
+      // Memory buttons
+      document.querySelectorAll(".mem-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (calcState.redirected) return;
+          focusDisplay();
+          const op = btn.dataset.mem;
+          let cur = 0;
+          try {
+            cur = Number(sanitizeAndEval(calcState.expr)) || 0;
+          } catch (_) {}
+
+          if (op === "MC") calcState.memory = 0;
+          else if (op === "MR") setExpr(String(calcState.memory));
+          else if (op === "M+") calcState.memory += cur;
+          else if (op === "M-") calcState.memory -= cur;
+          else if (op === "MS") calcState.memory = cur;
+        });
+      });
+
+      // Mode & History controls
+      modeToggleBtn.addEventListener("click", () => {
+        calcState.scientificMode = !calcState.scientificMode;
+        calcModeLabel.textContent = calcState.scientificMode ? "Scientific" : "Standard";
+        focusDisplay();
+      });
+
+      historyToggleBtn.addEventListener("click", () => {
+        historyPanel.classList.toggle("hidden");
+      });
+
+      clearHistoryBtn.addEventListener("click", () => {
+        calcState.history = [];
+        renderHistory();
+      });
+
+      historyList.addEventListener("click", (e) => {
+        const entry = e.target.closest(".history-entry");
+        if (!entry) return;
+        const val = entry.dataset.val;
+        if (val) {
+          calcState.justEvaluated = true;
+          setExpr(val);
+          historyPanel.classList.add("hidden");
+          focusDisplay();
+        }
+      });
+
+      // =========================================================================
+      // Window Dragging, Resizing, Minimize, Maximize, Close
+      // =========================================================================
+      function applyWindowGeometry() {
+        const areaRect = desktopArea.getBoundingClientRect();
+        if (winState.closed || winState.minimized) {
+          calcWindow.classList.add("hidden");
+          taskbarCalcBtn.classList.toggle("active-app", !winState.closed);
+          return;
+        }
+
+        calcWindow.classList.remove("hidden");
+        taskbarCalcBtn.classList.add("active-app");
+
+        if (winState.maximized) {
+          calcWindow.classList.add("maximized");
+          calcWindow.style.left = "0px";
+          calcWindow.style.top = "0px";
+          calcWindow.style.width = `${areaRect.width}px`;
+          calcWindow.style.height = `${areaRect.height}px`;
+          maxIconSvg.innerHTML = `
+            <path d="M3.5 4.5h6v6h-6z"></path>
+            <path d="M5.5 4.5V2.5h6v6h-2"></path>
+          `;
+        } else {
+          calcWindow.classList.remove("maximized");
+          const maxW = Math.max(winState.minWidth, areaRect.width);
+          const maxH = Math.max(winState.minHeight, areaRect.height);
+          winState.width = Math.min(Math.max(winState.width, winState.minWidth), maxW);
+          winState.height = Math.min(Math.max(winState.height, winState.minHeight), maxH);
+          winState.x = Math.min(Math.max(winState.x, 0), Math.max(0, areaRect.width - winState.width));
+          winState.y = Math.min(Math.max(winState.y, 0), Math.max(0, areaRect.height - winState.height));
+
+          calcWindow.style.left = `${winState.x}px`;
+          calcWindow.style.top = `${winState.y}px`;
+          calcWindow.style.width = `${winState.width}px`;
+          calcWindow.style.height = `${winState.height}px`;
+          maxIconSvg.innerHTML = `<rect x="2.2" y="2.2" width="7.6" height="7.6" rx="1"></rect>`;
+        }
+      }
+
+      function focusDisplay() {
+        if (winState.closed || winState.minimized) return;
+        requestAnimationFrame(() => {
+          calcDisplay.focus({ preventScroll: true });
+        });
+      }
+
+      function openOrRestoreCalculator() {
+        closeStartMenu();
+        winState.closed = false;
+        winState.minimized = false;
+        applyWindowGeometry();
+        focusDisplay();
+      }
+
+      // Dragging via title bar
+      let dragSession = null;
+      calcTitlebar.addEventListener("mousedown", (e) => {
+        if (e.button !== 0) return;
+        if (e.target.closest("[data-no-drag='true']")) return;
+        if (winState.maximized) return;
+
+        dragSession = {
+          startX: e.clientX,
+          startY: e.clientY,
+          origX: winState.x,
+          origY: winState.y
+        };
+        e.preventDefault();
+      });
+
+      // Resizing via window edges & corners
+      let resizeSession = null;
+      calcWindow.querySelectorAll(".resize-handle").forEach((handle) => {
+        handle.addEventListener("mousedown", (e) => {
+          if (e.button !== 0 || winState.maximized) return;
+          e.preventDefault();
+          e.stopPropagation();
+          resizeSession = {
+            dir: handle.dataset.resize,
+            startX: e.clientX,
+            startY: e.clientY,
+            origX: winState.x,
+            origY: winState.y,
+            origW: winState.width,
+            origH: winState.height
+          };
+        });
+      });
+
+      document.addEventListener("mousemove", (e) => {
+        if (dragSession) {
+          const areaRect = desktopArea.getBoundingClientRect();
+          const dx = e.clientX - dragSession.startX;
+          const dy = e.clientY - dragSession.startY;
+          winState.x = Math.min(
+            Math.max(0, dragSession.origX + dx),
+            Math.max(0, areaRect.width - winState.width)
+          );
+          winState.y = Math.min(
+            Math.max(0, dragSession.origY + dy),
+            Math.max(0, areaRect.height - winState.height)
+          );
+          calcWindow.style.left = `${winState.x}px`;
+          calcWindow.style.top = `${winState.y}px`;
+        } else if (resizeSession) {
+          const areaRect = desktopArea.getBoundingClientRect();
+          const dx = e.clientX - resizeSession.startX;
+          const dy = e.clientY - resizeSession.startY;
+          const dir = resizeSession.dir;
+
+          let nextX = resizeSession.origX;
+          let nextY = resizeSession.origY;
+          let nextW = resizeSession.origW;
+          let nextH = resizeSession.origH;
+
+          if (dir.includes("e")) {
+            nextW = Math.max(winState.minWidth, resizeSession.origW + dx);
+          }
+          if (dir.includes("s")) {
+            nextH = Math.max(winState.minHeight, resizeSession.origH + dy);
+          }
+          if (dir.includes("w")) {
+            const candidateW = resizeSession.origW - dx;
+            if (candidateW >= winState.minWidth) {
+              nextW = candidateW;
+              nextX = resizeSession.origX + dx;
+            } else {
+              nextW = winState.minWidth;
+              nextX = resizeSession.origX + (resizeSession.origW - winState.minWidth);
+            }
+          }
+          if (dir.includes("n")) {
+            const candidateH = resizeSession.origH - dy;
+            if (candidateH >= winState.minHeight) {
+              nextH = candidateH;
+              nextY = resizeSession.origY + dy;
+            } else {
+              nextH = winState.minHeight;
+              nextY = resizeSession.origY + (resizeSession.origH - winState.minHeight);
+            }
+          }
+
+          nextX = Math.max(0, nextX);
+          nextY = Math.max(0, nextY);
+          nextW = Math.min(nextW, areaRect.width - nextX);
+          nextH = Math.min(nextH, areaRect.height - nextY);
+
+          winState.x = nextX;
+          winState.y = nextY;
+          winState.width = nextW;
+          winState.height = nextH;
+          applyWindowGeometry();
+        }
+      });
+
+      document.addEventListener("mouseup", () => {
+        dragSession = null;
+        resizeSession = null;
+      });
+
+      window.addEventListener("resize", applyWindowGeometry);
+
+      // Titlebar buttons
+      winMinBtn.addEventListener("click", () => {
+        winState.minimized = true;
+        applyWindowGeometry();
+      });
+
+      winMaxBtn.addEventListener("click", () => {
+        winState.maximized = !winState.maximized;
+        applyWindowGeometry();
+        focusDisplay();
+      });
+
+      calcTitlebar.addEventListener("dblclick", (e) => {
+        if (e.target.closest("[data-no-drag='true']")) return;
+        winState.maximized = !winState.maximized;
+        applyWindowGeometry();
+        focusDisplay();
+      });
+
+      winCloseBtn.addEventListener("click", () => {
+        winState.closed = true;
+        winState.maximized = false;
+        applyWindowGeometry();
+      });
+
+      // =========================================================================
+      // Start Menu & Desktop Icons
+      // =========================================================================
+      function toggleStartMenu() {
+        startMenu.classList.toggle("open");
+      }
+
+      function closeStartMenu() {
+        startMenu.classList.remove("open");
+      }
+
+      startBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleStartMenu();
+      });
+
+      startMenu.addEventListener("click", (e) => {
+        e.stopPropagation();
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest("#start-menu") && !e.target.closest("#start-btn")) {
+          closeStartMenu();
+        }
+      });
+
+      taskbarCalcBtn.addEventListener("click", () => {
+        closeStartMenu();
+        if (winState.closed) {
+          openOrRestoreCalculator();
+        } else if (winState.minimized) {
+          openOrRestoreCalculator();
+        } else {
+          winState.minimized = true;
+          applyWindowGeometry();
+        }
+      });
+
+      desktopCalcIcon.addEventListener("click", () => {
+        desktopCalcIcon.classList.add("selected");
+        desktopInfoIcon.classList.remove("selected");
+        openOrRestoreCalculator();
+      });
+
+      desktopInfoIcon.addEventListener("click", () => {
+        desktopInfoIcon.classList.add("selected");
+        desktopCalcIcon.classList.remove("selected");
+        infoBanner.classList.toggle("hidden");
+      });
+
+      closeBannerBtn.addEventListener("click", () => {
+        infoBanner.classList.add("hidden");
+      });
+
+      document.getElementById("start-open-calc").addEventListener("click", openOrRestoreCalculator);
+      document.getElementById("start-open-tips").addEventListener("click", () => {
+        closeStartMenu();
+        infoBanner.classList.remove("hidden");
+      });
+      document.getElementById("start-reset-win").addEventListener("click", () => {
+        closeStartMenu();
+        const areaRect = desktopArea.getBoundingClientRect();
+        winState.closed = false;
+        winState.minimized = false;
+        winState.maximized = false;
+        winState.width = 356;
+        winState.height = 536;
+        winState.x = Math.max(16, Math.round((areaRect.width - winState.width) / 2));
+        winState.y = Math.max(16, Math.round((areaRect.height - winState.height) / 2));
+        applyWindowGeometry();
+        focusDisplay();
+      });
+      document.getElementById("start-clear-calc").addEventListener("click", () => {
+        closeStartMenu();
+        doClearAll();
+        openOrRestoreCalculator();
+      });
+
+      // Initial Setup
+      applyWindowGeometry();
+      renderDisplay();
+      focusDisplay();
+    })();
+  </script>
+</body>
+</html>
