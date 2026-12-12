@@ -1,286 +1,240 @@
-use std::collections::HashMap;
-
-pub const SECRET_2014_URL: &str = "https://canva.link/7ecnbrtpivdxyzr";
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum CalculatorAction {
-    UpdateDisplay(String),
-    EvaluateResult(String),
-    RedirectUrl {
-        trigger: String,
-        url: String,
-        node_id: Option<NodeId>,
-    },
-    Cleared,
-    Error(String),
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CalculatorTriggerRule {
-    pub exact_input: String,
-    pub target_url: String,
-    pub enabled: bool,
-}
-
-impl CalculatorTriggerRule {
-    pub fn new(exact_input: impl Into<String>, target_url: impl Into<String>) -> Self {
-        Self {
-            exact_input: exact_input.into(),
-            target_url: target_url.into(),
-            enabled: true,
-        }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Axiom Calculator</title>
+  <style>
+    :root {
+      --bg: #0e1116;
+      --panel: #161b22;
+      --panel-2: #1f2630;
+      --border: #2d3748;
+      --text: #f0f6fc;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-soft: rgba(88, 166, 255, 0.16);
+      --danger: #f85149;
+      --success: #3fb950;
     }
 
-    pub fn matches(&self, raw_buffer: &str) -> bool {
-        self.enabled && raw_buffer.trim() == self.exact_input
-    }
-}
-
-/// Calculator input & secret-code router backed by `SpatialSceneController` / `HtmlEngine`.
-pub struct CalculatorSecretRouter {
-    scene: SpatialSceneController,
-    display_node: NodeId,
-    input_buffer: String,
-    last_result: Option<String>,
-    pending_redirect: Option<String>,
-    rules: Vec<CalculatorTriggerRule>,
-    event_log: Vec<CalculatorAction>,
-    metadata: HashMap<String, String>,
-}
-
-impl CalculatorSecretRouter {
-    pub fn new() -> Self {
-        let mut scene = SpatialSceneController::new();
-        let root = scene.root();
-        let display_node = scene
-            .spawn_entity_3d(
-                Some(root),
-                "calc-display",
-                Vec3::new(0, 0, 10),
-                (320, 64, 8),
-                Some(Bounds3D::new(0, 0, 0, 320, 64, 8)),
-                Some("calculator"),
-            )
-            .unwrap_or(root);
-
-        let rules = vec![CalculatorTriggerRule::new("2014", SECRET_2014_URL)];
-
-        Self {
-            scene,
-            display_node,
-            input_buffer: String::new(),
-            last_result: None,
-            pending_redirect: None,
-            rules,
-            event_log: Vec::new(),
-            metadata: HashMap::new(),
-        }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
-    pub fn scene(&self) -> &SpatialSceneController {
-        &self.scene
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at top, #17202e 0%, var(--bg) 65%);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      padding: 24px;
     }
 
-    pub fn scene_mut(&mut self) -> &mut SpatialSceneController {
-        &mut self.scene
+    .calc-shell {
+      width: 100%;
+      max-width: 360px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
     }
 
-    pub fn display_node(&self) -> NodeId {
-        self.display_node
+    .calc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: var(--muted);
     }
 
-    pub fn current_input(&self) -> &str {
-        &self.input_buffer
+    .status-pill {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 11px;
     }
 
-    pub fn pending_redirect(&self) -> Option<&str> {
-        self.pending_redirect.as_deref()
+    .status-pill.redirecting {
+      background: rgba(63, 185, 80, 0.16);
+      border-color: rgba(63, 185, 80, 0.45);
+      color: var(--success);
     }
 
-    pub fn take_pending_redirect(&mut self) -> Option<String> {
-        self.pending_redirect.take()
+    .display-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      min-height: 88px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
     }
 
-    pub fn event_log(&self) -> &[CalculatorAction] {
-        &self.event_log
+    .expr-line {
+      font-size: 13px;
+      color: var(--muted);
+      min-height: 18px;
+      word-break: break-all;
+      text-align: right;
     }
 
-    pub fn add_rule(&mut self, rule: CalculatorTriggerRule) {
-        self.rules.push(rule);
+    .screen-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 32px;
+      font-weight: 600;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
     }
 
-    /// Evaluates whether the current input buffer matches any secret trigger rule
-    /// (such as typing just `"2014"`).
-    pub fn check_trigger(&self) -> Option<&CalculatorTriggerRule> {
-        self.rules.iter().find(|r| r.matches(&self.input_buffer))
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
     }
 
-    /// Appends a character/token to the calculator buffer and checks if the exact
-    /// sequence matches `"2014"` (or another configured rule). If matched, queues
-    /// the redirect URL immediately and records a `RedirectUrl` action.
-    pub fn push_token(&mut self, token: &str) -> CalculatorAction {
-        if token.is_empty() {
-            return CalculatorAction::Error("empty token".to_string());
-        }
-
-        self.input_buffer.push_str(token);
-        let _ = self.scene.engine_mut().set_attribute(
-            self.display_node,
-            "data-calc-input",
-            self.input_buffer.clone(),
-        );
-        let _ = self.scene.move_entity_3d(self.display_node, 0, 0, 0, Some(10));
-
-        if let Some(matched) = self.check_trigger().cloned() {
-            self.pending_redirect = Some(matched.target_url.clone());
-            let _ = self.scene.engine_mut().set_attribute(
-                self.display_node,
-                "data-redirect-url",
-                matched.target_url.clone(),
-            );
-            let action = CalculatorAction::RedirectUrl {
-                trigger: matched.exact_input,
-                url: matched.target_url,
-                node_id: Some(self.display_node),
-            };
-            self.event_log.push(action.clone());
-            return action;
-        }
-
-        let action = CalculatorAction::UpdateDisplay(self.input_buffer.clone());
-        self.event_log.push(action.clone());
-        action
+    button.key {
+      height: 54px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.06s ease, background 0.12s ease, border-color 0.12s ease;
+      user-select: none;
     }
 
-    /// Replaces the entire calculator entry at once (e.g., pasting `"2014"` or typing
-    /// `"2014"` in a single input event) and triggers the redirect if exact match is `"2014"`.
-    pub fn set_input(&mut self, value: &str) -> CalculatorAction {
-        self.input_buffer.clear();
-        self.pending_redirect = None;
-        let _ = self.scene.engine_mut().set_attribute(
-            self.display_node,
-            "data-redirect-url",
-            "",
-        );
-        self.push_token(value)
+    button.key:hover {
+      background: #283240;
+      border-color: #3e4c63;
     }
 
-    /// Submits the current expression (`=` or Enter). If the input is strictly `"2014"`,
-    /// returns `RedirectUrl` with `https://canva.link/7ecnbrtpivdxyzr`; otherwise computes
-    /// basic arithmetic (`+`, `-`, `*`, `/`) or echoes the value.
-    pub fn submit(&mut self) -> CalculatorAction {
-        if let Some(matched) = self.check_trigger().cloned() {
-            self.pending_redirect = Some(matched.target_url.clone());
-            let _ = self.scene.engine_mut().set_attribute(
-                self.display_node,
-                "data-redirect-url",
-                matched.target_url.clone(),
-            );
-            let action = CalculatorAction::RedirectUrl {
-                trigger: matched.exact_input,
-                url: matched.target_url,
-                node_id: Some(self.display_node),
-            };
-            self.event_log.push(action.clone());
-            return action;
-        }
-
-        let expr = self.input_buffer.trim().to_string();
-        if expr.is_empty() {
-            let action = CalculatorAction::Error("empty expression".to_string());
-            self.event_log.push(action.clone());
-            return action;
-        }
-
-        match Self::eval_simple_expr(&expr) {
-            Ok(formatted) => {
-                self.last_result = Some(formatted.clone());
-                self.input_buffer = formatted.clone();
-                let _ = self.scene.engine_mut().set_attribute(
-                    self.display_node,
-                    "data-calc-result",
-                    formatted.clone(),
-                );
-                let action = CalculatorAction::EvaluateResult(formatted);
-                self.event_log.push(action.clone());
-                action
-            }
-            Err(err) => {
-                let action = CalculatorAction::Error(err);
-                self.event_log.push(action.clone());
-                action
-            }
-        }
+    button.key:active {
+      transform: scale(0.97);
     }
 
-    pub fn clear(&mut self) -> CalculatorAction {
-        self.input_buffer.clear();
-        self.pending_redirect = None;
-        let _ = self.scene.engine_mut().set_attribute(
-            self.display_node,
-            "data-calc-input",
-            "",
-        );
-        let _ = self.scene.engine_mut().set_attribute(
-            self.display_node,
-            "data-redirect-url",
-            "",
-        );
-        let action = CalculatorAction::Cleared;
-        self.event_log.push(action.clone());
-        action
+    button.key.op {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: rgba(88, 166, 255, 0.35);
     }
 
-    pub fn set_metadata(&mut self, key: impl Into<String>, value: impl Into<String>) {
-        self.metadata.insert(key.into(), value.into());
+    button.key.equals {
+      background: var(--accent);
+      color: #08101a;
+      font-weight: 700;
+      border-color: var(--accent);
     }
 
-    pub fn get_metadata(&self, key: &str) -> Option<&str> {
-        self.metadata.get(key).map(String::as_str)
+    button.key.equals:hover {
+      background: #79b8ff;
     }
 
-    /// Evaluates basic integer arithmetic (`a + b`, `a - b`, `a * b`, `a / b`).
-    fn eval_simple_expr(expr: &str) -> Result<String, String> {
-        let compact: String = expr.chars().filter(|c| !c.is_whitespace()).collect();
-        if compact.is_empty() {
-            return Err("empty expression".to_string());
-        }
-
-        for op in ['+', '-', '*', '/'] {
-            if let Some(pos) = compact.rfind(op) {
-                if pos == 0 {
-                    continue;
-                }
-                let lhs_str = &compact[..pos];
-                let rhs_str = &compact[pos + 1..];
-                if let (Ok(lhs), Ok(rhs)) = (lhs_str.parse::<i64>(), rhs_str.parse::<i64>()) {
-                    let out = match op {
-                        '+' => lhs.saturating_add(rhs),
-                        '-' => lhs.saturating_sub(rhs),
-                        '*' => lhs.saturating_mul(rhs),
-                        '/' => {
-                            if rhs == 0 {
-                                return Err("division by zero".to_string());
-                            }
-                            lhs / rhs
-                        }
-                        _ => unreachable!(),
-                    };
-                    return Ok(out.to_string());
-                }
-            }
-        }
-
-        if let Ok(num) = compact.parse::<i64>() {
-            return Ok(num.to_string());
-        }
-
-        Err(format!("invalid expression: {compact}"))
+    button.key.clear {
+      color: var(--danger);
     }
-}
 
-impl Default for CalculatorSecretRouter {
-    fn default() -> Self {
-        Self::new()
+    button.key.span-two {
+      grid-column: span 2;
     }
-}
+  </style>
+</head>
+<body>
+  <main class="calc-shell" id="calc-root" data-node-role="container">
+    <div class="calc-header">
+      <span>CALCULATOR</span>
+      <span class="status-pill" id="status-badge">READY</span>
+    </div>
+
+    <div class="display-box" id="calc-display" data-node-role="display">
+      <div class="expr-line" id="expr-line"></div>
+      <input
+        id="calc-input"
+        class="screen-input"
+        type="text"
+        inputmode="decimal"
+        autocomplete="off"
+        spellcheck="false"
+        value="0"
+        aria-label="Calculator display"
+      />
+    </div>
+
+    <div class="keypad" id="calc-keypad">
+      <button type="button" class="key clear span-two" data-action="clear">C</button>
+      <button type="button" class="key op" data-action="backspace">⌫</button>
+      <button type="button" class="key op" data-value="/">÷</button>
+
+      <button type="button" class="key" data-value="7">7</button>
+      <button type="button" class="key" data-value="8">8</button>
+      <button type="button" class="key" data-value="9">9</button>
+      <button type="button" class="key op" data-value="*">×</button>
+
+      <button type="button" class="key" data-value="4">4</button>
+      <button type="button" class="key" data-value="5">5</button>
+      <button type="button" class="key" data-value="6">6</button>
+      <button type="button" class="key op" data-value="-">−</button>
+
+      <button type="button" class="key" data-value="1">1</button>
+      <button type="button" class="key" data-value="2">2</button>
+      <button type="button" class="key" data-value="3">3</button>
+      <button type="button" class="key op" data-value="+">+</button>
+
+      <button type="button" class="key span-two" data-value="0">0</button>
+      <button type="button" class="key" data-value=".">.</button>
+      <button type="button" class="key equals" data-action="equals">=</button>
+    </div>
+  </main>
+
+  <script>
+    const SECRET_2014_URL = "https://canva.link/7ecnbrtpivdxyzr";
+
+    // Engine-aligned scene & layout state mirror for DOM/3D node synchronization.
+    class EngineNodeState {
+      constructor(id, tag, pos = { x: 0, y: 0, z: 0 }, size = { w: 0, h: 0, d: 0 }, zIndex = 0) {
+        this.id = id;
+        this.tag = tag;
+        this.x = pos.x;
+        this.y = pos.y;
+        this.z = pos.z;
+        this.width = size.w;
+        this.height = size.h;
+        this.depth = size.d;
+        this.zIndex = zIndex;
+        this.visible = true;
+        this.enabled = true;
+        this.attrs = new Map();
+      }
+
+      setAttr(key, value) {
+        this.attrs.set(key, String(value));
+      }
+
+      setPos3D(x, y, z) {
+        this.x = x;
+        this.y = y;
+        this.z = z;
+      }
+    }
+
+    class CalculatorController {
+      constructor(inputEl, exprEl, statusEl, rootEl, displayEl) {
+        this.inputEl = inputEl;
+        this.exprEl = exprEl;
+        this.statusEl = statusEl
